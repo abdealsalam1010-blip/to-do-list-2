@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MasterTask Pro | الإصدار الاحترافي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --danger: #ff4757;
+            --success: #2ed573;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --radius-lg: 20px;
+            --radius-md: 12px;
+        }
+
+        [data-theme="dark"] {
+            --glass-bg: rgba(30, 39, 46, 0.95);
+            --text-color: #f1f2f6;
+            --border-color: #485460;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        
+        body {
+            background: #eef2f7;
+            background-image: radial-gradient(#667eea15 1px, transparent 1px);
+            background-size: 30px 30px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            color: #2f3542;
+        }
+
+        /* Container & Glassmorphism */
+        .app-wrapper {
+            width: 100%;
+            max-width: 600px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.3);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideOut { to { opacity: 0; transform: translateX(-50px); } }
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        /* Header */
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .logo-area h1 { font-size: 1.8rem; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Input Section */
+        .input-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+            margin-bottom: 30px;
+            border: 1px solid #f1f2f6;
+        }
+
+        .main-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #edeff2;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        input[type="text"]:focus { border-color: #667eea; box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1); }
+
+        .btn-main {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4); }
+
+        /* Task Item */
+        .task-list { display: flex; flex-direction: column; gap: 15px; }
+        
+        .task-item {
+            background: white;
+            padding: 18px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-right: 5px solid #667eea;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .task-item:hover { transform: translateX(-5px); box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        
+        .task-item.completed {
+            border-right-color: var(--success);
+            background: #f8fbf9;
+        }
+
+        .task-content { display: flex; align-items: center; gap: 15px; flex: 1; }
+
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+
+        .completed .custom-checkbox { background: var(--success); border-color: var(--success); color: white; }
+
+        .task-text { font-size: 1.05rem; font-weight: 500; transition: 0.3s; }
+        .completed .task-text { color: #a4b0be; text-decoration: line-through; }
+
+        /* Actions */
+        .task-actions { display: flex; gap: 10px; }
+        .action-icon {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-undo { background: #f1f2f6; color: #57606f; }
+        .btn-delete { background: #fff5f5; color: var(--danger); }
+        .btn-delete:hover { background: var(--danger); color: white; }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #2f3542;
+            color: white;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <header>
+        <div class="logo-area">
+            <h1>إنجازاتي الذكية <i class="fas fa-bolt"></i></h1>
+        </div>
+        <div id="date-now" style="color: #747d8c; font-size: 0.9rem;"></div>
+    </header>
+
+    <div class="input-card">
+        <div class="main-input">
+            <input type="text" id="taskInput" placeholder="ما هي الخطوة القادمة؟">
+            <button class="btn-main" id="addBtn">إضافة <i class="fas fa-plus"></i></button>
+        </div>
+    </div>
+
+    <div class="task-list" id="taskContainer">
+        </div>
+</div>
+
+<div id="toast">تم تحديث القائمة بنجاح!</div>
+
+<script>
+    // --- JavaScript Engine ---
+    
+    // 1. Initial State
+    let tasks = JSON.parse(localStorage.getItem('ultraTasks')) || [];
+
+    // 2. Selectors
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const taskContainer = document.getElementById('taskContainer');
+
+    // 3. Core Functions
+    const showToast = (msg) => {
+        const toast = document.getElementById('toast');
+        toast.innerText = msg;
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 3000);
+    };
+
+    const save = () => {
+        localStorage.setItem('ultraTasks', JSON.stringify(tasks));
+        render();
+    };
+
+    const addTask = () => {
+        const text = taskInput.value.trim();
+        if (text === "") {
+            taskInput.style.animation = "bounce 0.4s";
+            setTimeout(() => taskInput.style.animation = "", 400);
+            return;
+        }
+
+        const newTask = {
+            id: Date.now(),
+            text: text,
+            completed: false,
+            createdAt: new Date().toLocaleTimeString()
+        };
+
+        tasks.unshift(newTask); // الإضافة في البداية
+        taskInput.value = "";
+        showToast("تمت إضافة مهمة جديدة 🚀");
+        save();
+    };
+
+    const toggleTask = (id) => {
+        tasks = tasks.map(t => {
+            if (t.id === id) {
+                const newState = !t.completed;
+                showToast(newState ? "أحسنت! اكتملت المهمة 🎉" : "تمت إعادة المهمة للقائمة 📝");
+                return { ...t, completed: newState };
+            }
+            return t;
+        });
+        save();
+    };
+
+    const deleteTask = (id) => {
+        const element = document.getElementById(`task-${id}`);
+        element.style.animation = "slideOut 0.4s forwards";
+        
+        setTimeout(() => {
+            tasks = tasks.filter(t => t.id !== id);
+            showToast("تم حذف المهمة");
+            save();
+        }, 400);
+    };
+
+    // 4. Render Engine
+    function render() {
+        taskContainer.innerHTML = '';
+
+        if (tasks.length === 0) {
+            taskContainer.innerHTML = `
+                <div style="text-align:center; padding: 40px; color: #a4b0be;">
+                    <i class="fas fa-clipboard-list fa-3x" style="margin-bottom: 15px; opacity: 0.3;"></i>
+                    <p>لا توجد مهام حالياً.. ابدأ يومك بنشاط!</p>
+                </div>
+            `;
+            return;
+        }
+
+        tasks.forEach(task => {
+            const taskEl = document.createElement('div');
+            taskEl.className = `task-item ${task.completed ? 'completed' : ''}`;
+            taskEl.id = `task-${task.id}`;
+            
+            taskEl.innerHTML = `
+                <div class="task-content">
+                    <div class="custom-checkbox" onclick="toggleTask(${task.id})">
+                        ${task.completed ? '<i class="fas fa-check"></i>' : ''}
+                    </div>
+                    <span class="task-text">${task.text}</span>
+                </div>
+                <div class="task-actions">
+                    <div class="action-icon btn-undo" title="إلغاء العمل" onclick="toggleTask(${task.id})">
+                        <i class="fas fa-undo"></i>
+                    </div>
+                    <div class="action-icon btn-delete" title="حذف" onclick="deleteTask(${task.id})">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                </div>
+            `;
+            taskContainer.appendChild(taskEl);
+        });
+    }
+
+    // 5. Events
+    addBtn.addEventListener('click', addTask);
+    taskInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addTask();
+    });
+
+    // عرض التاريخ
+    document.getElementById('date-now').innerText = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    // التشغيل الأول
+    render();
+</script>
+
+</body>
+</html>
